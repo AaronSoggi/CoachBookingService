@@ -1,93 +1,97 @@
+# Coach Booking
 
-![title2](https://user-images.githubusercontent.com/77536598/124756323-3ec75680-df24-11eb-9e71-d87fb63a8e91.png)
+[![CI](https://github.com/AaronSoggi/CoachBookingService/actions/workflows/ci.yml/badge.svg)](https://github.com/AaronSoggi/CoachBookingService/actions/workflows/ci.yml)
 
+A coach travel booking site: customers search journeys, pick seats on an interactive seat map and manage their bookings; staff manage coaches, timetables, bookings and customers.
 
+This is a **modernisation** of a Windows Forms app I built in 2021, rebuilt as an **ASP.NET Core MVC** web app on **.NET 10**. The original is preserved under the [`v1-winforms`](../../tree/v1-winforms) tag.
 
-## **Introduction**
+---
 
-This is a Windows form application which was created using Visual Studio 2019. The aim of the project was to create an executable solution of an online booking system, which manages the data through a RDBMS. 
+## Before and after
 
-The program contains two dashboards, one for the user and another for the admin. Within the admin dashboard they have access to facilities such as Coach management, user management, Bookings and admin. Each of these features allow the admin to add, update, delete, search and export data in an excel format.
+| | 2021 version | Today |
+|---|---|---|
+| **App type** | WinForms desktop app (Windows only) | ASP.NET Core MVC web app (runs anywhere) |
+| **Framework** | .NET Framework | .NET 10 |
+| **Data access** | Hand-written SQL in the UI code (ADO.NET) | EF Core with a service layer |
+| **Passwords** | Unsalted SHA1 | ASP.NET Core Identity (salted, iterated hashing) |
+| **Card payments** | Full card numbers stored in the database | No card data stored (demo payment step) |
+| **Double bookings** | Possible if two people booked at once | Prevented by a unique database index on journey + seat |
+| **Login** | Separate customer and staff logins | One login with Customer and Admin roles, lockout after failed attempts |
+| **Config** | Hard-coded connection strings | Settings and user secrets |
+| **Tests** | None | Unit tests and database-backed service tests, run in CI |
 
-The customer dashboard on the other hand allows the user to view/ update their account details, view bookings and payments, add bookings and reserve seats through an on-screen GUI.
-## **Screenshots**
+## Features
 
-Below are some screenshots of the application, which gives a better perspective of  both the **Customer account** and **employee backend**.
+**Customers**
+- Search journeys by route and date range
+- Interactive seat map: see which seats are free and pick up to 6
+- Single and return tickets (return = single × 1.1, configurable)
+- Review, (demo) pay and get a booking reference
+- View upcoming and past bookings; cancel up to 24 hours before departure
+- Bookings close 30 minutes before departure
 
-My intention here was to go for a modern, clean and well designed theme which would be ideal for both an internal company application (employee backend) and website environment (online customer account).
+**Admin**
+- Dashboard: upcoming journeys, bookings today, seats sold and revenue for the next 7 days
+- Coaches: add, edit, retire (seat count can't drop below seats already booked)
+- Journeys: add, edit, suspend, reinstate, cancel (cancelling refunds the seats of every booking on it); a coach can't be scheduled on two journeys at once
+- Bookings: search by reference, email or surname, filter by date and status, cancel, **export to Excel**
+- Customers: search and see how many bookings each has
 
-### **Login page**
+## Tech stack
 
+ASP.NET Core MVC (.NET 10) · EF Core 10 · ASP.NET Core Identity · SQL Server (SQLite locally) · ClosedXML · xUnit · GitHub Actions
 
-![userLogin](https://user-images.githubusercontent.com/77536598/124354095-298bb880-dc02-11eb-891e-f65a404d93ee.png)
+## Project structure
 
-### **Customer Account**
-
-
-![customerAccount](https://user-images.githubusercontent.com/77536598/124354135-5d66de00-dc02-11eb-9b60-fc2a21273d32.png)
-<br/>
-
-![AddBooking](https://user-images.githubusercontent.com/77536598/124354141-6952a000-dc02-11eb-849a-dc86c2d1d69e.png)
-<br/>
-
-![seatReservation](https://user-images.githubusercontent.com/77536598/124354156-7ff8f700-dc02-11eb-8c65-d1db925245d3.png)
-<br/>
-
-### **Employee backend**
-
-
-![backend](https://user-images.githubusercontent.com/77536598/124354175-9e5ef280-dc02-11eb-961f-bd17ff711350.png)
-
-
-## **What I Learnt**
-
-* This project introduced me to SQL and how to store the bookings and related data in a sql server database. I learnt how to implement queries such as inserting, updating, removing, searching for related data and more. 
-
-* The importance of using parameterized queries to prevent the occurence of SQL injection. 
-
-* Use of version-control software.
-
-* Advanced object-oriented design techniques using UML and design patterns.
-
-
-## **Technologies**
-
-This project was created with:
-
-* C#
-* Visual studio
-* SQL server database
-
-## **Launch**
-
-To download the project from github copy the following clone repo address:
 ```
-https://github.com/Aaron03-92/CoachBookingService.git
+src/CoachBooking.Web
+├── Domain/          Entities, seat layout and pricing rules
+├── Data/            EF Core context and first-run setup (roles, admin, sample data)
+├── Services/        Journey search, booking and admin logic
+├── Controllers/     Customer pages: home, journeys, bookings, account
+├── Areas/Admin/     Staff pages
+├── Models/          View models
+├── Infrastructure/  Options, clock, error handling, DI setup
+└── Views/, wwwroot/ Pages, styles and the seat-map JavaScript
+tests/CoachBooking.Tests
+├── Unit/            Seat layout and pricing
+└── Services/        Booking, journey and admin rules against a real SQLite database
 ```
 
-Paste the copied web address into the visual studio clone repository field and click the **"Clone Repository"** button.
+## Running it
 
-### **Importing the database** 
-<br/>
+```bash
+cd src/CoachBooking.Web
+dotnet user-secrets set "Seed:AdminPassword" "choose-a-password"
+dotnet user-secrets set "Seed:DemoCustomerPassword" "choose-a-password"
+dotnet run
+```
 
-**1.**&nbsp; To import the database, the file **“TGCS_Database.dacpac”** must be opened within visual studio.
+In Development it uses a local SQLite file and adds two weeks of sample journeys. Log in with:
+- **Admin:** `admin@coachbooking.local`
+- **Customer:** `customer@coachbooking.local` (has a sample booking)
 
-**2.**&nbsp; Right click on the local host database. They will be presented with a list of options, one of them being **“publish data tier application”**.
+…using the passwords you set above, or register a new customer account.
 
-**3.**&nbsp; After clicking this option, they will be presented will the following screen:
-<br/><br/>
+### Tests
 
-![dac_pac](https://user-images.githubusercontent.com/77536598/124317291-d74d8780-db6e-11eb-885a-9d50a01e354f.jpg)
-<br/><br/>
+```bash
+dotnet test
+```
 
+## Design decisions
 
-**4.**&nbsp; Here the user must select the **“TGCS_Database.dacpac”** file.
+- **The database guarantees a seat is sold once.** Each booked seat is a row with a unique index on (journey, seat). The service checks availability first for a friendly message, but if two customers click "pay" at the same moment the index makes sure only one succeeds, and the other is told which seats went.
+- **Cancelling frees seats but keeps history.** Seat rows are removed so they can be resold, while the booking keeps a summary of the seats it had.
+- **Checkout is a GET.** The seat selection is in the URL, so a signed-out customer can log in and land straight back on checkout with their seats still chosen.
+- **No card data.** Storing card numbers needs PCI compliance; the payment step is a placeholder where a provider like Stripe would plug in.
+- **Times are UK local**, which is how timetables are written. "Now" comes from an injected `TimeProvider`, so tests run against a frozen clock.
 
-**5.**&nbsp; Click **publish**
+## Roadmap
 
-**6.**&nbsp; The database will now be visible within the SQL server object explore, under **"Databases"**
-
-## **License** 
-
-
-
+- [ ] Front end: pages and the JavaScript seat map
+- [ ] Email confirmations
+- [ ] Stripe payments
+- [ ] Deploy to Azure
