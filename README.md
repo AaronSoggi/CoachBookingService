@@ -1,10 +1,10 @@
-# Coach Booking
+# Roamline Coaches
 
 [![CI](https://github.com/AaronSoggi/CoachBookingService/actions/workflows/ci.yml/badge.svg)](https://github.com/AaronSoggi/CoachBookingService/actions/workflows/ci.yml)
 
 A coach travel booking site: customers search journeys, pick seats on an interactive seat map and manage their bookings; staff manage coaches, timetables, bookings and customers.
 
-This is a **modernisation** of a Windows Forms app I built in 2021, rebuilt as an **ASP.NET Core MVC** web app on **.NET 10**. The original is preserved under the [`v1-winforms`](../../tree/v1-winforms) tag.
+This is a **modernisation** of a Windows Forms app I built in 2021, rebuilt as an **ASP.NET Core MVC** web app on **.NET 10**. The original is preserved under the [`v1-winforms`](../../tree/v1-winforms) tag. *Roamline Coaches is a fictional operator created for this demo.*
 
 ---
 
@@ -33,15 +33,15 @@ This is a **modernisation** of a Windows Forms app I built in 2021, rebuilt as a
 - Bookings close 30 minutes before departure
 
 **Admin**
-- Dashboard: upcoming journeys, bookings today, seats sold and revenue for the next 7 days
-- Coaches: add, edit, retire (seat count can't drop below seats already booked)
-- Journeys: add, edit, suspend, reinstate, cancel (cancelling refunds the seats of every booking on it); a coach can't be scheduled on two journeys at once
-- Bookings: search by reference, email or surname, filter by date and status, cancel, **export to Excel**
-- Customers: search and see how many bookings each has
+- **Dashboard:** upcoming journeys, bookings today, seats sold and revenue for the next 7 days
+- **Coaches:** add, edit, retire (seat count can't drop below seats already booked)
+- **Journeys:** add, edit, suspend, reinstate, cancel (cancelling a journey cancels its bookings and frees their seats); a coach can't be scheduled on two journeys at once
+- **Bookings:** search by reference, email or surname, filter by date and status, cancel, **export to Excel**
+- **Customers:** search and see how many bookings each has
 
 ## Tech stack
 
-ASP.NET Core MVC (.NET 10) · EF Core 10 · ASP.NET Core Identity · SQL Server (SQLite locally) · ClosedXML · xUnit · GitHub Actions
+ASP.NET Core MVC (.NET 10) · EF Core 10 · ASP.NET Core Identity · SQL Server (SQLite locally) · ClosedXML · xUnit · GitHub Actions · vanilla JavaScript
 
 ## Project structure
 
@@ -75,6 +75,8 @@ In Development it uses a local SQLite file and adds two weeks of sample journeys
 
 …using the passwords you set above, or register a new customer account.
 
+To refresh the sample journeys, delete `coachbooking-dev.db` and run the app again.
+
 ### Tests
 
 ```bash
@@ -91,7 +93,8 @@ dotnet test
 
 ## Roadmap
 
-- [ ] Front end: pages and the JavaScript seat map
+- [x] Front end: booking flow, seat map and admin pages (first version)
+- [ ] Polish the UI styling
 - [ ] Email confirmations
 - [ ] Stripe payments
 - [ ] Deploy to Azure
