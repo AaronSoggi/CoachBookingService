@@ -1,0 +1,39 @@
+@model BookingDetailsViewModel
+@{
+    ViewData["Title"] = $"Booking {Model.Booking.Reference}";
+    var b = Model.Booking;
+}
+
+<a asp-action="Index" class="back-link">← My bookings</a>
+
+<div class="card ticket">
+    <p class="muted small">Booking reference</p>
+    <p class="reference">@b.Reference</p>
+    <span class="badge @(b.Status == BookingStatus.Confirmed ? "badge-success" : "badge-muted")">@b.Status</span>
+
+    <h2>@b.From → @b.To</h2>
+    <dl class="summary-list">
+        <dt>Departs</dt>
+        <dd>@b.DepartureTime.ToString("dddd d MMMM yyyy, HH:mm")</dd>
+        <dt>Arrives</dt>
+        <dd>@b.ArrivalTime.ToString("HH:mm")</dd>
+        <dt>Ticket</dt>
+        <dd>@b.TicketType</dd>
+        <dt>Seats</dt>
+        <dd>@b.Seats</dd>
+        <dt>Total paid</dt>
+        <dd class="price">£@b.TotalPrice.ToString("0.00")</dd>
+    </dl>
+
+    @if (Model.CanCancel)
+    {
+        <form asp-action="Cancel" asp-route-reference="@b.Reference" method="post"
+              onsubmit="return confirm('Cancel this booking? Your seats will be released.');">
+            <button type="submit" class="btn btn-danger">Cancel booking</button>
+        </form>
+    }
+    else if (b.Status == BookingStatus.Confirmed)
+    {
+        <p class="muted small">Online cancellation closes @Model.CancellationHours hours before departure.</p>
+    }
+</div>

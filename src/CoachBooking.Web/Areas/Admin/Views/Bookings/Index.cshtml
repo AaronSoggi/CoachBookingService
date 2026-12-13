@@ -1,0 +1,72 @@
+@model AdminBookingsViewModel
+@{
+    ViewData["Title"] = "Bookings";
+    var query = new Dictionary<string, string>
+    {
+        ["search"] = Model.Search ?? "",
+        ["date"] = Model.Date?.ToString("yyyy-MM-dd") ?? "",
+        ["status"] = Model.Status?.ToString() ?? ""
+    };
+}
+
+<div class="page-header">
+    <h1>Bookings</h1>
+    <a asp-action="Export" class="btn btn-secondary">Export next 30 days to Excel</a>
+</div>
+
+<form method="get" class="filters">
+    <label>Search <input type="search" name="search" value="@Model.Search" placeholder="Reference, email or surname" /></label>
+    <label>Departure date <input type="date" name="date" value="@Model.Date?.ToString("yyyy-MM-dd")" /></label>
+    <label>
+        Status
+        <select name="status">
+            <option value="">All</option>
+            @foreach (var status in Enum.GetValues<BookingStatus>())
+            {
+                <option value="@status" selected="@(Model.Status == status)">@status</option>
+            }
+        </select>
+    </label>
+    <button type="submit" class="btn btn-secondary">Filter</button>
+</form>
+
+<p class="muted small">@Model.Results.TotalCount booking@(Model.Results.TotalCount == 1 ? "" : "s")</p>
+
+<div class="table-wrap">
+    <table class="table">
+        <thead>
+            <tr><th>Reference</th><th>Customer</th><th>Journey</th><th>Departs</th><th>Seats</th><th>Total</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var b in Model.Results.Items)
+            {
+                <tr class="@(b.Status == BookingStatus.Cancelled ? "row-muted" : "")">
+                    <td><strong>@b.Reference</strong></td>
+                    <td>@b.CustomerName<br /><span class="muted small">@b.CustomerEmail</span></td>
+                    <td>@b.From → @b.To</td>
+                    <td>@b.DepartureTime.ToString("ddd d MMM, HH:mm")</td>
+                    <td>@b.Seats</td>
+                    <td>£@b.TotalPrice.ToString("0.00")</td>
+                    <td><span class="badge @(b.Status == BookingStatus.Confirmed ? "badge-success" : "badge-muted")">@b.Status</span></td>
+                    <td class="actions">
+                        @if (b.Status == BookingStatus.Confirmed)
+                        {
+                            <form asp-action="Cancel" method="post" class="inline-form"
+                                  onsubmit="return confirm('Cancel booking @b.Reference?');">
+                                <input type="hidden" name="reference" value="@b.Reference" />
+                                <button type="submit" class="link-button danger">Cancel</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (Model.Results.Items.Count == 0)
+{
+    <p class="muted">No bookings match those filters.</p>
+}
+
+<partial name="_Pager" model="(Model.Results.Page, Model.Results.TotalPages, query)" />

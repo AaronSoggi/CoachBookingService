@@ -1,0 +1,19 @@
+@* Previous/next links. Pass the current page, total pages and the other query values to keep. *@
+@model (int Page, int TotalPages, Dictionary<string, string> Query)
+
+@if (Model.TotalPages > 1)
+{
+    <nav class="pager">
+        @if (Model.Page > 1)
+        {
+            var prev = new Dictionary<string, string>(Model.Query) { ["page"] = (Model.Page - 1).ToString() };
+            <a asp-all-route-data="prev">← Previous</a>
+        }
+        <span class="muted">Page @Model.Page of @Model.TotalPages</span>
+        @if (Model.Page < Model.TotalPages)
+        {
+            var next = new Dictionary<string, string>(Model.Query) { ["page"] = (Model.Page + 1).ToString() };
+            <a asp-all-route-data="next">Next →</a>
+        }
+    </nav>
+}

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] – Roamline Coaches</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="logo" asp-area="" asp-controller="Home" asp-action="Index">🚌 Roamline Coaches</a>
+
+            <nav class="nav">
+                <a asp-area="" asp-controller="Home" asp-action="Index">Search</a>
+
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-area="" asp-controller="Bookings" asp-action="Index">My bookings</a>
+
+                    @if (User.IsInRole(Roles.Admin))
+                    {
+                        <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Admin</a>
+                    }
+
+                    <a asp-area="" asp-controller="Account" asp-action="Profile">Profile</a>
+
+                    @* Log out is a POST form so it carries the anti-forgery token. *@
+                    <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="inline-form">
+                        <button type="submit" class="link-button">Log out</button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-area="" asp-controller="Account" asp-action="Login">Log in</a>
+                    <a asp-area="" asp-controller="Account" asp-action="Register" class="btn btn-small">Register</a>
+                }
+            </nav>
+        </div>
+    </header>
+
+    <main class="container page">
+        <partial name="_Flash" />
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">Coach Booking · demo project</div>
+    </footer>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

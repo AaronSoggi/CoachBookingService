@@ -1,0 +1,58 @@
+@model JourneyFormViewModel
+@{
+    var editing = Model.Id is not null;
+    ViewData["Title"] = editing ? "Edit journey" : "Add journey";
+    var coaches = new SelectList(Model.Coaches.Select(c => new { c.Id, Label = $"{c.Name} ({c.SeatCount} seats)" }), "Id", "Label");
+}
+
+<a asp-action="Index" class="back-link">← Journeys</a>
+
+<div class="card form-card">
+    <h1>@ViewData["Title"]</h1>
+
+    <form asp-action="@(editing ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post">
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+        <div class="field">
+            <label asp-for="CoachId"></label>
+            <select asp-for="CoachId" asp-items="coaches">
+                <option value="">Choose a coach</option>
+            </select>
+            <span asp-validation-for="CoachId" class="field-error"></span>
+        </div>
+
+        <div class="field-row">
+            <div class="field">
+                <label asp-for="From"></label>
+                <input asp-for="From" />
+                <span asp-validation-for="From" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="To"></label>
+                <input asp-for="To" />
+                <span asp-validation-for="To" class="field-error"></span>
+            </div>
+        </div>
+
+        <div class="field-row">
+            <div class="field">
+                <label asp-for="DepartureTime"></label>
+                <input asp-for="DepartureTime" type="datetime-local" />
+                <span asp-validation-for="DepartureTime" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="ArrivalTime"></label>
+                <input asp-for="ArrivalTime" type="datetime-local" />
+                <span asp-validation-for="ArrivalTime" class="field-error"></span>
+            </div>
+        </div>
+
+        <div class="field">
+            <label asp-for="Price"></label>
+            <input asp-for="Price" step="0.01" />
+            <span asp-validation-for="Price" class="field-error"></span>
+        </div>
+
+        <button type="submit" class="btn">@(editing ? "Save changes" : "Add journey")</button>
+    </form>
+</div>

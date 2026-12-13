@@ -1,0 +1,38 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "Your details";
+}
+
+<div class="card form-card">
+    <h1>Your details</h1>
+
+    <form asp-action="Profile" method="post">
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+        <div class="field">
+            <label>Email</label>
+            <input value="@Model.Email" disabled />
+        </div>
+
+        <div class="field-row">
+            <div class="field">
+                <label asp-for="FirstName"></label>
+                <input asp-for="FirstName" />
+                <span asp-validation-for="FirstName" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="LastName"></label>
+                <input asp-for="LastName" />
+                <span asp-validation-for="LastName" class="field-error"></span>
+            </div>
+        </div>
+
+        <div class="field">
+            <label asp-for="PhoneNumber"></label>
+            <input asp-for="PhoneNumber" />
+            <span asp-validation-for="PhoneNumber" class="field-error"></span>
+        </div>
+
+        <button type="submit" class="btn">Save changes</button>
+    </form>
+</div>

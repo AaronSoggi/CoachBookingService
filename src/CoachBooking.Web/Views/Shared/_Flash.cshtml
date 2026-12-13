@@ -1,0 +1,8 @@
+@if (TempData[Flash.Success] is string success)
+{
+    <div class="flash flash-success" role="status">@success</div>
+}
+@if (TempData[Flash.Error] is string error)
+{
+    <div class="flash flash-error" role="alert">@error</div>
+}

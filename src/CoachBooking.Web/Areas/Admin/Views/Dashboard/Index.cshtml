@@ -1,0 +1,31 @@
+@model DashboardStats
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<h1>Dashboard</h1>
+
+<div class="stats">
+    <div class="stat card">
+        <span class="stat-label">Upcoming journeys</span>
+        <span class="stat-value">@Model.UpcomingJourneys</span>
+    </div>
+    <div class="stat card">
+        <span class="stat-label">Bookings today</span>
+        <span class="stat-value">@Model.BookingsToday</span>
+    </div>
+    <div class="stat card">
+        <span class="stat-label">Seats sold, next 7 days</span>
+        <span class="stat-value">@Model.SeatsSoldNext7Days</span>
+    </div>
+    <div class="stat card">
+        <span class="stat-label">Revenue, next 7 days</span>
+        <span class="stat-value">£@Model.RevenueNext7Days.ToString("N2")</span>
+    </div>
+</div>
+
+<div class="quick-links">
+    <a asp-controller="Journeys" asp-action="Create" class="btn">Add journey</a>
+    <a asp-controller="Bookings" asp-action="Index" class="btn btn-secondary">View bookings</a>
+    <a asp-controller="Bookings" asp-action="Export" class="btn btn-secondary">Export next 30 days to Excel</a>
+</div>

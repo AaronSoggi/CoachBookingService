@@ -1,0 +1,35 @@
+@model CoachFormViewModel
+@{
+    var editing = Model.Id is not null;
+    ViewData["Title"] = editing ? "Edit coach" : "Add coach";
+}
+
+<a asp-action="Index" class="back-link">← Coaches</a>
+
+<div class="card form-card">
+    <h1>@ViewData["Title"]</h1>
+
+    <form asp-action="@(editing ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post">
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+        <div class="field">
+            <label asp-for="Name"></label>
+            <input asp-for="Name" />
+            <span asp-validation-for="Name" class="field-error"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="Type"></label>
+            <select asp-for="Type" asp-items="Html.GetEnumSelectList<CoachType>()"></select>
+        </div>
+
+        <div class="field">
+            <label asp-for="SeatCount"></label>
+            <input asp-for="SeatCount" />
+            <span asp-validation-for="SeatCount" class="field-error"></span>
+            <span class="muted small">Seats are numbered in rows of four: 1A–1D, 2A–2D, and so on.</span>
+        </div>
+
+        <button type="submit" class="btn">@(editing ? "Save changes" : "Add coach")</button>
+    </form>
+</div>

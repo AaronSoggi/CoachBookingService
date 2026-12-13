@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] – Admin – Coach Booking</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="admin">
+    <div class="admin-shell">
+        <aside class="admin-sidebar">
+            <a class="logo" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">🚌 Admin</a>
+            <nav>
+                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+                <a asp-area="Admin" asp-controller="Journeys" asp-action="Index">Journeys</a>
+                <a asp-area="Admin" asp-controller="Coaches" asp-action="Index">Coaches</a>
+                <a asp-area="Admin" asp-controller="Bookings" asp-action="Index">Bookings</a>
+                <a asp-area="Admin" asp-controller="Customers" asp-action="Index">Customers</a>
+            </nav>
+            <div class="sidebar-footer">
+                <a asp-area="" asp-controller="Home" asp-action="Index">← Back to site</a>
+                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="inline-form">
+                    <button type="submit" class="link-button">Log out</button>
+                </form>
+            </div>
+        </aside>
+
+        <main class="admin-main">
+            <partial name="~/Views/Shared/_Flash.cshtml" />
+            @RenderBody()
+        </main>
+    </div>
+</body>
+</html>

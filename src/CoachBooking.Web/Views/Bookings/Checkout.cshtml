@@ -1,0 +1,48 @@
+@model CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+    var q = Model.Quote;
+    var j = q.Journey;
+}
+
+<h1>Review and pay</h1>
+
+<div class="checkout">
+    <section class="card">
+        <h2>@j.From → @j.To</h2>
+        <dl class="summary-list">
+            <dt>Departs</dt>
+            <dd>@j.DepartureTime.ToString("dddd d MMMM, HH:mm")</dd>
+            <dt>Arrives</dt>
+            <dd>@j.ArrivalTime.ToString("HH:mm")</dd>
+            <dt>Coach</dt>
+            <dd>@j.CoachName</dd>
+            <dt>Ticket</dt>
+            <dd>@q.TicketType</dd>
+            <dt>Seats</dt>
+            <dd>@string.Join(", ", q.Seats)</dd>
+            <dt>Total</dt>
+            <dd class="price">£@q.TotalPrice.ToString("0.00")</dd>
+        </dl>
+    </section>
+
+    <section class="card">
+        <h2>Payment</h2>
+        <div class="notice">
+            <strong>Demo payment.</strong> No card details are needed or stored.
+            In a live system this is where a payment provider such as Stripe would plug in.
+        </div>
+
+        <form asp-action="Confirm" method="post">
+            <input type="hidden" name="journeyId" value="@j.Id" />
+            <input type="hidden" name="ticketType" value="@q.TicketType" />
+            @foreach (var seat in q.Seats)
+            {
+                <input type="hidden" name="seats" value="@seat" />
+            }
+            <button type="submit" class="btn btn-block">Pay £@q.TotalPrice.ToString("0.00") (demo)</button>
+        </form>
+
+        <a asp-controller="Journeys" asp-action="Details" asp-route-id="@j.Id" class="back-link">← Change seats</a>
+    </section>
+</div>

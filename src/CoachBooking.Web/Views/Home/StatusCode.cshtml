@@ -1,0 +1,14 @@
+@model int
+@{
+    ViewData["Title"] = Model == 404 ? "Page not found" : "Something went wrong";
+}
+
+<div class="card centred">
+    <h1>@(Model == 404 ? "We couldn't find that page" : "Something went wrong")</h1>
+    <p class="muted">
+        @(Model == 404
+            ? "The page may have moved, or the link may be wrong."
+            : "Please try again in a moment.")
+    </p>
+    <a asp-area="" asp-controller="Home" asp-action="Index" class="btn">Back to search</a>
+</div>

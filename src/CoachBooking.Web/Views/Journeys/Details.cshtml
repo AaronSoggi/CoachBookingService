@@ -1,0 +1,51 @@
+@model JourneyDetailsViewModel
+@{
+    ViewData["Title"] = "Choose seats";
+    var j = Model.Journey;
+}
+
+<a href="javascript:history.back()" class="back-link">← Back to results</a>
+
+<h1>@j.From → @j.To</h1>
+<p class="muted">@j.DepartureTime.ToString("dddd d MMMM, HH:mm") – @j.ArrivalTime.ToString("HH:mm") · @j.CoachName (@j.CoachType)</p>
+
+<div class="seat-layout">
+    <section class="card">
+        <h2>Choose your seats</h2>
+        <div class="legend">
+            <span><i class="seat-key free"></i> Free</span>
+            <span><i class="seat-key selected"></i> Selected</span>
+            <span><i class="seat-key taken"></i> Taken</span>
+        </div>
+
+        <div id="seat-map"
+             data-seats-url="@Model.SeatMapUrl"
+             data-checkout-url="@Model.CheckoutUrl">
+            <p class="muted">Loading seats…</p>
+        </div>
+    </section>
+
+    <aside class="card summary">
+        <h2>Your trip</h2>
+
+        <fieldset class="ticket-type">
+            <legend>Ticket</legend>
+            <label><input type="radio" name="ticketType" value="Single" checked /> Single</label>
+            <label><input type="radio" name="ticketType" value="Return" /> Return</label>
+        </fieldset>
+
+        <dl class="summary-list">
+            <dt>Seats</dt>
+            <dd id="selected-seats">None yet</dd>
+            <dt>Total</dt>
+            <dd id="total-price" class="price">£0.00</dd>
+        </dl>
+
+        <button id="continue-button" class="btn btn-block" disabled>Continue</button>
+        <p class="muted small" id="seat-hint"></p>
+    </aside>
+</div>
+
+@section Scripts {
+    <script src="~/js/seat-map.js" asp-append-version="true"></script>
+}

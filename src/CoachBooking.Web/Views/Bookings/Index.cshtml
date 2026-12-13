@@ -1,0 +1,25 @@
+@model MyBookingsViewModel
+@{
+    ViewData["Title"] = "My bookings";
+}
+
+<h1>My bookings</h1>
+
+<h2>Upcoming</h2>
+@if (Model.Upcoming.Count == 0)
+{
+    <div class="card empty">
+        <p class="muted">No upcoming trips.</p>
+        <a asp-controller="Home" asp-action="Index" class="btn">Search journeys</a>
+    </div>
+}
+else
+{
+    <partial name="_BookingList" model="Model.Upcoming" />
+}
+
+@if (Model.Past.Count > 0)
+{
+    <h2>Past and cancelled</h2>
+    <partial name="_BookingList" model="Model.Past" />
+}

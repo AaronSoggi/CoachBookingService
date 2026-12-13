@@ -1,0 +1,44 @@
+@model SearchViewModel
+@{
+    ViewData["Title"] = "Search journeys";
+    var stations = new SelectList(Model.Stations);
+}
+
+<section class="hero">
+    <h1>Where are you heading?</h1>
+    <p class="muted">Search coach journeys, pick your seats and book in minutes.</p>
+</section>
+
+<form asp-controller="Journeys" asp-action="Search" method="get" class="card search-form">
+    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+    <div class="field">
+        <label asp-for="From"></label>
+        <select asp-for="From" asp-items="stations">
+            <option value="">Choose a station</option>
+        </select>
+        <span asp-validation-for="From" class="field-error"></span>
+    </div>
+
+    <div class="field">
+        <label asp-for="To"></label>
+        <select asp-for="To" asp-items="stations">
+            <option value="">Choose a station</option>
+        </select>
+        <span asp-validation-for="To" class="field-error"></span>
+    </div>
+
+    <div class="field">
+        <label asp-for="DateFrom"></label>
+        <input asp-for="DateFrom" type="date" />
+        <span asp-validation-for="DateFrom" class="field-error"></span>
+    </div>
+
+    <div class="field">
+        <label asp-for="DateTo"></label>
+        <input asp-for="DateTo" type="date" />
+        <span asp-validation-for="DateTo" class="field-error"></span>
+    </div>
+
+    <button type="submit" class="btn search-button">Search</button>
+</form>

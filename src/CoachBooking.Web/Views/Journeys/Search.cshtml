@@ -1,0 +1,62 @@
+@model SearchResultsViewModel
+@{
+    ViewData["Title"] = "Journeys";
+    var s = Model.Search;
+}
+
+<a asp-controller="Home" asp-action="Index" class="back-link">← New search</a>
+
+<h1>@s.From → @s.To</h1>
+<p class="muted">Leaving @s.DateFrom?.ToString("ddd d MMM") to @s.DateTo?.ToString("ddd d MMM") · @Model.Results.Count journey@(Model.Results.Count == 1 ? "" : "s")</p>
+
+@if (Model.Results.Count == 0)
+{
+    <div class="card empty">
+        <h2>No journeys found</h2>
+        <p class="muted">Try different dates or another route.</p>
+    </div>
+}
+else
+{
+    <div class="journey-list">
+        @foreach (var j in Model.Results)
+        {
+            var duration = j.ArrivalTime - j.DepartureTime;
+            <article class="card journey">
+                <div class="journey-times">
+                    <div>
+                        <strong class="time">@j.DepartureTime.ToString("HH:mm")</strong>
+                        <span class="muted">@j.From</span>
+                    </div>
+                    <div class="duration muted">@($"{(int)duration.TotalHours}h {duration.Minutes:00}m")</div>
+                    <div>
+                        <strong class="time">@j.ArrivalTime.ToString("HH:mm")</strong>
+                        <span class="muted">@j.To</span>
+                    </div>
+                </div>
+
+                <div class="journey-meta">
+                    <span>@j.DepartureTime.ToString("ddd d MMM")</span>
+                    <span class="muted">@j.CoachName · @j.CoachType</span>
+                    <span class="@(j.SeatsLeft < 10 ? "warning" : "muted")">@j.SeatsLeft seats left</span>
+                </div>
+
+                <div class="journey-action">
+                    <span class="price">£@j.Price.ToString("0.00")</span>
+                    @if (j.Status == JourneyStatus.Suspended)
+                    {
+                        <span class="badge badge-muted">Unavailable</span>
+                    }
+                    else if (j.SeatsLeft <= 0)
+                    {
+                        <span class="badge badge-muted">Sold out</span>
+                    }
+                    else
+                    {
+                        <a asp-action="Details" asp-route-id="@j.Id" class="btn">Choose seats</a>
+                    }
+                </div>
+            </article>
+        }
+    </div>
+}
